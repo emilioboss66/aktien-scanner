@@ -1,0 +1,50 @@
+name: Aktien-Scan
+on:
+  schedule:
+    # UTC. Deckt 15:45 bis 22:45 Uhr deutscher Zeit im Sommer und Winter ab.
+    - cron: '45 13-21 * * 1-5'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: scan
+  cancel-in-progress: false
+jobs:
+  scan:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Scannen
+        shell: powershell
+        run: ./scan.ps1 -Live
+      - name: Seite zusammenstellen
+        shell: powershell
+        run: |
+          New-Item -ItemType Directory _site | Out-Null
+          Copy-Item seite.html _site/index.html
+          Copy-Item manifest.webmanifest, icon-192.png, icon-512.png _site
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: pages
+        uses: actions/deploy-pages@v4
+      - name: Hinweise senden
+        shell: powershell
+        env:
+          NTFY_THEMA: ${{ secrets.NTFY_THEMA }}
+        run: ./senden.ps1
+      - name: Merken, was schon gemeldet wurde
+        shell: powershell
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add gemeldet.json fundamental.json
+          git diff --cached --quiet
+          if ($LASTEXITCODE -ne 0) { git commit -q -m "Scan-Stand"; git push -q }
+          exit $LASTEXITCODE

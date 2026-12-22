@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><title>Aktien-Scanner</title>
+<meta name="claude:search" content="Aktien-Scanner für KI-nahe Aktien. Zeigt, welche Aktien nach einem Rückgang einen Boden an einer Unterstützung gebildet haben, mit Kursverlauf, Boden, Zielmarken, RSI und Fundamentaldaten. Dazu ein Rückblick, wie die Regeln seit 2015 abgeschnitten hätten. Dunkelblaue Seite, fürs Handy gemacht.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0a2540"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0a2540;--up:#12355a;--ink:#fff;--soft:#b9cfe4;--sky:#8fd3ff;--pink:#ff5c8a;--line:#2b5078}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+main,header{max-width:1080px;margin:auto;padding:0 16px}header{padding-top:28px}h1{font-weight:300;font-size:clamp(32px,8vw,52px);line-height:1.05;margin:0 0 10px;max-width:18ch}
+h2{font-weight:300;font-size:30px;line-height:1.1;margin:52px 0 8px}p{margin:0 0 14px;max-width:66ch;color:var(--soft)}
+#top{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));margin-top:20px}
+.k{background:var(--up);border-radius:14px;padding:18px}.k h3{font-size:24px;font-weight:600;margin:0;line-height:1.15}.k .r{display:flex;justify-content:space-between;gap:12px;align-items:baseline}.k .p{font-size:24px;font-weight:300;white-space:nowrap}
+small{font-size:14px;color:var(--soft)}svg{display:block;width:100%;height:auto;margin:12px 0}svg text{font-size:13px;fill:var(--ink);paint-order:stroke;stroke:var(--up);stroke-width:5px}details svg text{stroke:var(--bg)}
+.miss{color:var(--ink);margin:0 0 10px}.miss b{color:var(--pink)}
+dl{display:grid;grid-template-columns:1fr auto;gap:5px 14px;margin:0 0 12px}dt{color:var(--soft)}dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}li{padding-left:26px;position:relative}li::before{content:"✓";position:absolute;left:0;color:var(--sky);font-weight:600}li.no::before{content:"✕";color:var(--pink)}
+details{border-bottom:1px solid var(--line)}summary{cursor:pointer;list-style:none;display:grid;grid-template-columns:1fr auto auto;gap:14px;align-items:center;min-height:52px}summary::-webkit-details-marker{display:none}summary:focus-visible{outline:2px solid var(--sky)}
+.dots{display:flex;gap:4px}.dots i{width:10px;height:10px;border-radius:50%;border:1.5px solid var(--sky)}.dots i.on{background:var(--sky)}.f{width:3.2em;text-align:right;font-variant-numeric:tabular-nums}
+details .k{padding:4px 0 18px;background:none}.bars{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:16px 40px}.bars h3{font-size:18px;margin:14px 0 6px}
+.b{margin:10px 0}.b div{display:flex;justify-content:space-between;gap:10px}.b span{display:block;height:12px;border-radius:0 4px 4px 0;background:var(--line)}.b.me span{background:var(--pink)}.b.etf span{background:var(--sky)}
+footer{padding:0 0 60px}ol{padding-left:22px;color:var(--soft);max-width:66ch}ol li{padding:0 0 6px;}ol li::before{content:none}
+</style></head><body>
+<header><h1 id="h"></h1><p id="s"></p></header>
+<main><div id="top"></div>
+<h2>Alle beobachteten Aktien</h2><p>Sieben Punkte stehen für die sieben Chart-Regeln, rechts die Fundamental-Punkte von 5. Antippen zeigt Chart und Details.</p><div id="all"></div>
+<h2>Hätten die Regeln funktioniert?</h2><p id="tt"></p><div class="bars" id="bars"></div><p id="tn"></p>
+<h2>Die Regeln</h2>
+<ol><li>Trend: Kurs höher als vor zwei Jahren.</li><li>Abstand: mindestens 10 % unter dem Jahreshoch, und das Hoch ist mindestens 30 Handelstage her.</li><li>Höheres Tief: Das jüngste Tief liegt über dem tiefsten Kurs von vor 6 bis 24 Monaten.</li><li>Boden: Das Tief hält seit mindestens 10 Handelstagen, und der Kurs ist höchstens 12 % darüber.</li><li>Unterstützung: Mindestens zwei frühere Wendepunkte liegen höchstens 4 % vom Tief entfernt.</li><li>RSI: in den letzten 20 Tagen unter 40, heute noch unter 50.</li><li>Dreht: Kurs über dem 10-Tage-Schnitt und höher als vor fünf Tagen.</li></ol>
+<p>Fundamental zählen fünf Punkte: Umsatz wächst im Jahr und im Quartal um mehr als 5 %, Gewinn, steigendes operatives Ergebnis, positiver freier Cashflow. Nötig sind vier. Ob die KI-Pläne einer Firma aufgehen, kann kein Zahlenfilter beurteilen.</p>
+<footer><p>Der Scanner zeigt nur, ob Regeln zutreffen. Er ist keine Kaufempfehlung. Kurse und Geschäftszahlen: Yahoo Finance, können Fehler enthalten. Prüf vor jedem Kauf den aktuellen Kurs, Nachrichten und den nächsten Quartalstermin.</p></footer></main>
+<script>
+{
+const S=/*SCAN*/null,T=/*TEST*/null,$=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),n=(v,d=2)=>v.toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d}).replace('-','−'),pc=(v,d=0)=>v==null?'unbekannt':n(v*100,d)+' %';
+const R=['Langfristiger Aufwärtstrend','Deutlich unter dem Hoch','Höheres Tief','Boden gebildet','Unterstützung am Tief','RSI unten','Dreht nach oben'];
+const why=(a,i)=>[()=>'Kurs liegt unter dem Stand von vor zwei Jahren',()=>a.vomHoch>-.1?`nur ${pc(-a.vomHoch)} unter dem Jahreshoch`:'das Hoch ist noch zu frisch',()=>'das neue Tief liegt unter dem alten',()=>a.tageSeitTief<10?`das Tief ist erst ${a.tageSeitTief} Handelstage alt, nötig sind 10`:`der Kurs ist schon ${pc(a.kurs/a.tief-1)} über dem Tief`,()=>`${a.beruehrungen===1?'nur ein früherer Wendepunkt':'kein früherer Wendepunkt'} nahe am Tief, nötig sind zwei`,()=>a.rsi>=50?`RSI steht schon bei ${n(a.rsi,0)}`:`RSI war zuletzt nicht unter 40`,()=>'der Kurs fällt noch'][i]();
+const datum=S.stand.split('-').reverse().join('.');
+function chart(a){const v=a.verlauf,W=360,H=170,z=a.zielKlein,mx=Math.max(...v,z),mn=Math.min(...v,a.stop),x=i=>i/(v.length-1)*W,y=p=>18+(mx-p)/(mx-mn)*(H-40);
+ const L=(p,c,t,o)=>`<line x1="0" x2="${W}" y1="${y(p)}" y2="${y(p)}" stroke="var(--${c})" stroke-dasharray="4 4"/><text x="0" y="${y(p)+o}">${t} ${n(p)} $</text>`;
+ return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Kurs von ${esc(a.name)} in den letzten zwei Jahren"><polyline fill="none" stroke="#fff" stroke-width="2" vector-effect="non-scaling-stroke" points="${v.map((p,i)=>x(i).toFixed(1)+','+y(p).toFixed(1)).join(' ')}"/>${L(z,'sky','Nächstes Ziel',-5)}${L(a.tief,'pink','Boden',15)}</svg>`}
+function card(a,head){const miss=a.regeln.map((r,i)=>r?0:why(a,i)).filter(Boolean),f=a.fund;
+ return `<article class="k">${head?`<div class="r"><h3>${esc(a.name)}</h3><span class="p">${n(a.kurs)} $</span></div>`:''}<div class="r"><small>${esc(a.ki)}</small><small>${head?'':n(a.kurs)+' $, '}ca. ${n(a.kurs/S.eurusd)} €</small></div>${chart(a)}
+ <p class="miss">${miss.length?`<b>Es fehlt:</b> ${esc(miss.join('; '))}.`:'Alle sieben Chart-Regeln treffen zu.'}${f.punkte<4?` <b>Fundamental zu schwach:</b> ${f.punkte} von 5 Punkten.`:''}</p>
+ <dl><dt>Unter dem Jahreshoch</dt><dd>${pc(-a.vomHoch)}</dd><dt>RSI heute, tiefster in 20 Tagen</dt><dd>${n(a.rsi,0)}, ${n(a.rsiMin,0)}</dd><dt>Boden gebrochen unter</dt><dd>${n(a.stop)} $ (${pc(a.stop/a.kurs-1)})</dd><dt>Nächster Widerstand</dt><dd>${n(a.zielKlein)} $ (+${pc(a.zielKlein/a.kurs-1)})</dd><dt>Neues Jahreshoch</dt><dd>${n(a.zielGross)} $ (+${pc(a.zielGross/a.kurs-1)})</dd><dt>Umsatz Jahr, letztes Quartal</dt><dd>${pc(f.umsatzJahr)}, ${pc(f.umsatzQuartal)}</dd><dt>Fundamental</dt><dd>${f.punkte} von 5</dd></dl>
+ <ul>${R.map((t,i)=>`<li class="${a.regeln[i]?'':'no'}">${t}</li>`).join('')}</ul></article>`}
+const A=S.aktien.filter(a=>a.gueltig).sort((a,b)=>b.treffer-a.treffer||b.fast-a.fast||b.punkte-a.punkte||b.fund.punkte-a.fund.punkte),tr=A.filter(a=>a.treffer),fa=A.filter(a=>a.fast);
+$('h').textContent=tr.length?(tr.length===1?`${tr[0].name} passt zu allen Regeln`:`${tr.length} Aktien passen zu allen Regeln`):'Heute passt keine Aktie zu allen Regeln';
+$('s').textContent=`Stand: ${S.laufend?`${datum}, ${S.zeit} Uhr, laufender Handel`:`Börsenschluss ${datum}`}. ${A.length} KI-nahe Aktien geprüft${fa.length?`, bei ${fa.length} fehlt nur eine Chart-Regel`:''}.${S.fehler.length?` Für ${S.fehler.length} Aktien fehlten Daten.`:''}`;
+$('top').innerHTML=[...tr,...fa].map(a=>card(a,1)).join('');
+$('all').innerHTML=A.map(a=>`<details><summary><span>${esc(a.name)}</span><span class="dots" aria-label="${a.punkte} von 7 Chart-Regeln">${a.regeln.map(r=>`<i class="${r?'on':''}"></i>`).join('')}</span><span class="f">${a.fund.punkte} / 5</span></summary>${card(a,0)}</details>`).join('');
+if(T){const g=(k,t)=>{const l=Object.fromEntries(T[k].laeufe.map(r=>[r.name,r])),z=T[k].zufallGross[100];const rows=[['Welt-ETF halten',l.etf.proJahr,'etf'],['Alle Aktien der Liste halten',l.alle.proJahr,''],['Zufälliger Einstieg, Verkauf am neuen Hoch',z,''],['Deine Regeln, Verkauf am neuen Hoch',l.gross.proJahr,'me'],['Deine Regeln, Verkauf am Widerstand',l.klein.proJahr,'me']],m=Math.max(...rows.map(r=>r[1]));
+ return `<section><h3>${t}</h3>${rows.map(r=>`<div class="b ${r[2]}"><div><small>${r[0]}</small><b>${pc(r[1],1)}</b></div><span style="width:${Math.max(0,r[1]/m*100)}%"></span></div>`).join('')}</section>`};
+ $('tt').textContent=`Rendite pro Jahr von Januar 2015 bis ${T.ki.bis.split('-').reverse().join('.')}, in Euro, vor Steuern. Getestet sind nur die Chart-Regeln, denn alte Geschäftszahlen fehlen.`;
+ $('bars').innerHTML=g('ki','Heutige KI-Liste')+g('dow','Dow-Jones-Aktien von 2015');
+ $('tn').textContent='Die KI-Liste enthält die Gewinner von heute, die 2015 niemand kannte. Dort sieht deshalb alles zu gut aus. Fairer ist der Vergleich mit den Dow-Aktien. Gerechnet mit fünf gleich großen Positionen, 1 € Gebühr und Verkauf, sobald der Boden bricht.'}
+else $('bars').previousElementSibling.textContent='Noch kein Rückblick gerechnet.';
+// Alle 10 Minuten neu laden, auch beim Zurueckkehren zur Seite
+const t0=Date.now(),neu=()=>{if(!document.hidden&&Date.now()-t0>6e5)location.reload()};setInterval(neu,3e4);document.addEventListener('visibilitychange',neu);
+}
+</script></body></html>
