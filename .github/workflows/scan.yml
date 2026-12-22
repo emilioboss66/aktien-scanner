@@ -48,3 +48,11 @@ jobs:
           git diff --cached --quiet
           if ($LASTEXITCODE -ne 0) { git commit -q -m "Scan-Stand"; git push -q }
           exit $LASTEXITCODE
+      - name: Ausfall melden
+        if: failure()
+        shell: powershell
+        env:
+          NTFY_THEMA: ${{ secrets.NTFY_THEMA }}
+        run: |
+          $b = @{ topic = $env:NTFY_THEMA.Trim(); title = 'Scanner-Fehler'; message = 'Der letzte Scan ist fehlgeschlagen. Es koennen Hinweise fehlen.'; priority = 4 } | ConvertTo-Json
+          Invoke-RestMethod -Method Post -Uri 'https://ntfy.sh' -ContentType 'application/json' -Body $b | Out-Null
