@@ -79,7 +79,7 @@ foreach ($a in $liste) {
 if ($zeilen.Count -lt $liste.Count / 2) { throw 'Zu viele Kurse fehlen, Scan abgebrochen.' }
 Write-Text 'fundamental.json' (@{ tag = $tag; werte = $fund } | ConvertTo-Json -Depth 5 -Compress)
 $laufend = $etf.D[-1] -eq $tag -and $p2 -lt [long]$meta.currentTradingPeriod.regular.end
-$erg = [ordered]@{ stand = $etf.D[-1]; tage = @($etf.D[-504..-1]); laufend = $laufend; zeit = [TimeZoneInfo]::ConvertTimeBySystemTimeZoneId([DateTime]::UtcNow, 'W. Europe Standard Time').ToString('HH:mm'); marktzeit = [long]$meta.regularMarketTime; eurusd = $eur.C[-1]; fehler = $fehler; aktien = $zeilen }
+$erg = [ordered]@{ stand = $etf.D[-1]; tage = @($etf.D[-504..-1]); laufend = $laufend; zeit = [TimeZoneInfo]::ConvertTimeBySystemTimeZoneId([DateTime]::UtcNow, 'W. Europe Standard Time').ToString('HH:mm'); marktzeit = [long]$meta.regularMarketTime; scan = $p2; eurusd = $eur.C[-1]; fehler = $fehler; aktien = $zeilen }
 Write-Text 'ergebnis.json' ($erg | ConvertTo-Json -Depth 6 -Compress)
 
 if ($Test) {

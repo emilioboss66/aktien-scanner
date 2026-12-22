@@ -1,8 +1,10 @@
 name: Aktien-Scan
 on:
   schedule:
-    # UTC. Deckt 15:45 bis 22:45 Uhr deutscher Zeit im Sommer und Winter ab.
-    - cron: '45 13-21 * * 1-5'
+    # UTC. Alle 10 Minuten, deckt die US-Handelszeit im Sommer und Winter ab.
+    - cron: '34,44,54 13 * * 1-5'
+    - cron: '4,14,24,34,44,54 14-20 * * 1-5'
+    - cron: '4,14,24 21 * * 1-5'
   workflow_dispatch:
 permissions:
   contents: write

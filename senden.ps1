@@ -49,11 +49,13 @@ foreach ($a in $e.aktien) {
     $gesendet[$key] = $heute.ToString('yyyy-MM-dd')
 }
 
-# Sichtbare Uebersicht ohne Ton, nur wenn es seit der letzten Uebersicht neue Kurse gab
-if (-not $alt -or [string]$alt.marktzeit -ne [string]$e.marktzeit) {
+# Uebersicht ohne Ton: im Handel hoechstens einmal pro Stunde, dazu einmal nach Boersenschluss
+$uhr = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds(); $letzte = if ($alt) { [long]$alt.uebersicht } else { 0 }; $schluss = if ($alt) { [string]$alt.schluss } else { '' }; $mz = if ($alt) { [string]$alt.marktzeit } else { '' }
+if ($(if ($e.laufend) { $mz -ne [string]$e.marktzeit -and $uhr - $letzte -ge 3300 } else { $schluss -ne [string]$e.stand })) {
     $t = @($e.aktien | Where-Object { $_.treffer } | ForEach-Object { $_.name }); $f = @($e.aktien | Where-Object { $_.fast } | ForEach-Object { "$($_.name) ($(Get-Fehlt $_))" })
     $text = "Alle Regeln: $(if ($t) { $t -join ', ' } else { 'keine Aktie' })`nBald: $(if ($f) { $f -join ', ' } else { 'keine Aktie' })"
     if ($e.fehler.Count) { $text += "`nOhne Daten: $($e.fehler.Count) Aktien" }
     Send-Handy "Stand $($e.zeit) Uhr" $text 2 $null
+    $letzte = $uhr; $mz = [string]$e.marktzeit; if (-not $e.laufend) { $schluss = [string]$e.stand }
 }
-if (-not $Probe) { [IO.File]::WriteAllText($merk, (@{ gesendet = $gesendet; marktzeit = $e.marktzeit } | ConvertTo-Json), $utf8) }
+if (-not $Probe) { [IO.File]::WriteAllText($merk, (@{ gesendet = $gesendet; marktzeit = $mz; uebersicht = $letzte; schluss = $schluss } | ConvertTo-Json), $utf8) }
