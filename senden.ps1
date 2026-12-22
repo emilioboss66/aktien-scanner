@@ -45,15 +45,15 @@ foreach ($a in $e.aktien) {
     $text = "Kurs $(Format-Zahl $a.kurs) `$ (ca. $(Format-Zahl ($a.kurs / $e.eurusd)) €), $(Format-Zahl (-100 * $a.vomHoch) 0) % unter dem Jahreshoch, RSI $(Format-Zahl $a.rsi 0)."
     if (-not $a.treffer) { $text += "`nEs fehlt: $(Get-Fehlt $a)." }
     $text += "`nBoden $(Format-Zahl $a.tief) `$, nächster Widerstand $(Format-Zahl $a.zielKlein) `$.$vorl`nZum Prüfen, keine Kaufempfehlung."
-    Send-Handy $titel $text $(if ($a.treffer) { 4 } else { 3 }) "https://finance.yahoo.com/quote/$($a.sym)"
+    Send-Handy $titel $text $(if ($a.treffer) { 5 } else { 4 }) "https://finance.yahoo.com/quote/$($a.sym)"
     $gesendet[$key] = $heute.ToString('yyyy-MM-dd')
 }
 
-# Leise Uebersicht, nur wenn es seit der letzten Uebersicht neue Kurse gab
+# Sichtbare Uebersicht ohne Ton, nur wenn es seit der letzten Uebersicht neue Kurse gab
 if (-not $alt -or [string]$alt.marktzeit -ne [string]$e.marktzeit) {
     $t = @($e.aktien | Where-Object { $_.treffer } | ForEach-Object { $_.name }); $f = @($e.aktien | Where-Object { $_.fast } | ForEach-Object { "$($_.name) ($(Get-Fehlt $_))" })
     $text = "Alle Regeln: $(if ($t) { $t -join ', ' } else { 'keine Aktie' })`nBald: $(if ($f) { $f -join ', ' } else { 'keine Aktie' })"
     if ($e.fehler.Count) { $text += "`nOhne Daten: $($e.fehler.Count) Aktien" }
-    Send-Handy "Stand $($e.zeit) Uhr" $text 1 $null
+    Send-Handy "Stand $($e.zeit) Uhr" $text 2 $null
 }
 if (-not $Probe) { [IO.File]::WriteAllText($merk, (@{ gesendet = $gesendet; marktzeit = $e.marktzeit } | ConvertTo-Json), $utf8) }
