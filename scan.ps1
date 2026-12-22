@@ -67,7 +67,7 @@ foreach ($a in $liste) {
         $k = Get-Kurse $a.sym; $kurs[$a.sym] = $k; if (-not $fund[$a.sym]) { $fund[$a.sym] = Get-Fundamental $a.sym }; $f = $fund[$a.sym]
         $i = $k.N - 1; $l = [Strategie]::Pruefe($k, $i)
         if ($k.D[$i] -ne $etf.D[-1]) { throw "Kurs veraltet ($($k.D[$i]))" }
-        $von = [Math]::Max(0, $i - 503); $verlauf = @(for ($j = $i; $j -ge $von; $j -= 4) { [Math]::Round($k.C[$j], 2) }); [array]::Reverse($verlauf)
+        $von = [Math]::Max(0, $i - 503); $verlauf = @(for ($j = $i; $j -ge $von; $j--) { [Math]::Round($k.C[$j], 2) }); [array]::Reverse($verlauf)
         $zeilen += [ordered]@{
             sym = $a.sym; name = $a.name; ki = $a.ki; datum = $k.D[$i]; gueltig = $l.Gueltig; punkte = $l.Punkte; kurs = $l.Kurs; vomHoch = $l.VomHoch; rsi = $l.Rsi; rsiMin = $l.RsiMin
             tief = $l.Tief; tageSeitTief = $l.TageSeitTief; beruehrungen = $l.Beruehrungen; stop = $l.Stop; zielKlein = $l.ZielKlein; zielGross = $l.ZielGross
@@ -79,7 +79,7 @@ foreach ($a in $liste) {
 if ($zeilen.Count -lt $liste.Count / 2) { throw 'Zu viele Kurse fehlen, Scan abgebrochen.' }
 Write-Text 'fundamental.json' (@{ tag = $tag; werte = $fund } | ConvertTo-Json -Depth 5 -Compress)
 $laufend = $etf.D[-1] -eq $tag -and $p2 -lt [long]$meta.currentTradingPeriod.regular.end
-$erg = [ordered]@{ stand = $etf.D[-1]; laufend = $laufend; zeit = [TimeZoneInfo]::ConvertTimeBySystemTimeZoneId([DateTime]::UtcNow, 'W. Europe Standard Time').ToString('HH:mm'); marktzeit = [long]$meta.regularMarketTime; eurusd = $eur.C[-1]; fehler = $fehler; aktien = $zeilen }
+$erg = [ordered]@{ stand = $etf.D[-1]; tage = @($etf.D[-504..-1]); laufend = $laufend; zeit = [TimeZoneInfo]::ConvertTimeBySystemTimeZoneId([DateTime]::UtcNow, 'W. Europe Standard Time').ToString('HH:mm'); marktzeit = [long]$meta.regularMarketTime; eurusd = $eur.C[-1]; fehler = $fehler; aktien = $zeilen }
 Write-Text 'ergebnis.json' ($erg | ConvertTo-Json -Depth 6 -Compress)
 
 if ($Test) {
