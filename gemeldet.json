@@ -1,12 +1,13 @@
 {
-    "uebersicht":  1798060948,
+    "uebersicht":  1798123330,
     "gesendet":  {
-                     "ASML-treffer":  "2026-12-22",
-                     "TSM-bald":  "2026-12-22",
-                     "MSFT-bald":  "2026-12-22",
                      "VRT-bald":  "2026-12-22",
+                     "MSFT-bald":  "2026-12-22",
+                     "ASML-treffer":  "2026-12-22",
+                     "ASML-bald":  "2026-12-24",
+                     "TSM-bald":  "2026-12-22",
                      "AMAT-bald":  "2026-12-23"
                  },
     "schluss":  "2026-12-23",
-    "marktzeit":  "1798059600"
+    "marktzeit":  "1798123258"
 }
