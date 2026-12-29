@@ -34,7 +34,7 @@ $merk = Join-Path $dir 'gemeldet.json'
 $alt = if (Test-Path $merk) { Read-Json 'gemeldet.json' } else { $null }
 $gesendet = @{}; if ($alt) { foreach ($p in $alt.gesendet.PSObject.Properties) { $gesendet[$p.Name] = [string]$p.Value } }
 $heute = [DateTime]::Now
-$vorl = if ($e.laufend) { "`nLaufender Handel: kann sich bis Börsenschluss ändern." } else { '' }
+$vorl = if ($e.laufend) { "`nLaufender Handel: kann sich bis Börsenschluss ändern." } else { "`nDie US-Börse ist gerade zu, der Spread ist oft größer. Kaufzeiten stehen in der App." }
 
 foreach ($a in $e.aktien) {
     $art = if ($a.treffer) { 'treffer' } elseif ($a.fast) { 'bald' } else { continue }
