@@ -1,7 +1,7 @@
 name: Aktien-Scan
 on:
   schedule:
-    # UTC. Alle 10 Minuten, deckt die US-Handelszeit im Sommer und Winter ab.
+    # UTC. Startet oft, weil GitHub viele Termine auslaesst. Ein Lauf scannt dann selbst alle 10 Minuten.
     - cron: '34,44,54 13 * * 1-5'
     - cron: '4,14,24,34,44,54 14-20 * * 1-5'
     - cron: '4,14,24 21 * * 1-5'
@@ -10,52 +10,58 @@ permissions:
   contents: write
   pages: write
   id-token: write
+  actions: read
 concurrency:
   group: scan
   cancel-in-progress: false
 jobs:
   scan:
     runs-on: windows-latest
-    timeout-minutes: 15
+    timeout-minutes: 350
     environment:
       name: github-pages
-      url: ${{ steps.pages.outputs.page_url }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      NTFY_THEMA: ${{ secrets.NTFY_THEMA }}
     steps:
       - uses: actions/checkout@v4
-      - name: Scannen
+        with:
+          # Immer der neueste Stand, auch wenn der Lauf gewartet hat
+          ref: main
+          fetch-depth: 0
+      - name: Erster Scan
         shell: powershell
-        run: ./scan.ps1 -Live
+        run: ./runde.ps1 -Erste
       - name: Seite zusammenstellen
+        id: seite
+        continue-on-error: true
         shell: powershell
         run: |
           New-Item -ItemType Directory _site | Out-Null
-          Copy-Item seite.html _site/index.html
-          Copy-Item ergebnis.json _site/daten.json
+          Copy-Item seite.html _site/index.html -ErrorAction Stop
+          Copy-Item ergebnis.json _site/daten.json -ErrorAction Stop
           Copy-Item manifest.webmanifest, icon-192.png, icon-512.png _site
-      - uses: actions/upload-pages-artifact@v3
+      # Die Seite selbst aendert sich selten. Klappt das hier nicht, laufen Kurse und Hinweise trotzdem weiter.
+      - id: paket
+        if: steps.seite.outcome == 'success'
+        continue-on-error: true
+        uses: actions/upload-pages-artifact@v3
         with:
           path: _site
+      - name: Kurz warten, damit GitHub das Paket findet
+        shell: powershell
+        run: Start-Sleep -Seconds 10
       - id: pages
+        if: steps.paket.outcome == 'success'
+        continue-on-error: true
         uses: actions/deploy-pages@v4
-      - name: Hinweise senden
+      - name: Pause vor zweitem Versuch
+        if: steps.pages.outcome == 'failure'
         shell: powershell
-        env:
-          NTFY_THEMA: ${{ secrets.NTFY_THEMA }}
-        run: ./senden.ps1
-      - name: Merken, was schon gemeldet wurde
+        run: Start-Sleep -Seconds 30
+      - if: steps.pages.outcome == 'failure'
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+      - name: Alle 10 Minuten weiter scannen
         shell: powershell
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add gemeldet.json fundamental.json
-          git diff --cached --quiet
-          if ($LASTEXITCODE -ne 0) { git commit -q -m "Scan-Stand"; git pull -q --rebase; git push -q }
-          exit $LASTEXITCODE
-      - name: Ausfall melden
-        if: failure()
-        shell: powershell
-        env:
-          NTFY_THEMA: ${{ secrets.NTFY_THEMA }}
-        run: |
-          $b = @{ topic = $env:NTFY_THEMA.Trim(); title = 'Scanner-Fehler'; message = 'Der letzte Scan ist fehlgeschlagen. Es koennen Hinweise fehlen.'; priority = 4 } | ConvertTo-Json
-          Invoke-RestMethod -Method Post -Uri 'https://ntfy.sh' -ContentType 'application/json' -Body $b | Out-Null
+        run: ./runde.ps1

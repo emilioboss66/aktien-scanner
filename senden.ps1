@@ -45,6 +45,8 @@ foreach ($a in $e.aktien) {
     $text = "Kurs $(Format-Zahl $a.kurs) `$ (ca. $(Format-Zahl ($a.kurs / $e.eurusd)) €), $(Format-Zahl (-100 * $a.vomHoch) 0) % unter dem Jahreshoch, RSI $(Format-Zahl $a.rsi 0)."
     if (-not $a.treffer) { $text += "`nEs fehlt: $(Get-Fehlt $a)." }
     $text += "`nBoden $(Format-Zahl $a.tief) `$, nächster Widerstand $(Format-Zahl $a.zielKlein) `$.$vorl`nZum Prüfen, keine Kaufempfehlung."
+    if ($a.termin) { $bis = ([DateTimeOffset]::FromUnixTimeSeconds([long]$a.termin.z) - [DateTimeOffset]::UtcNow).TotalDays; if ($bis -le 10) { $text += "`nAchtung: Quartalszahlen in etwa $([Math]::Ceiling($bis)) Tagen." } }
+    $neu = @($a.news | Where-Object { $_ })[0]; if ($neu) { $text += "`nAktuell: $($neu.t) ($($neu.q))" }
     Send-Handy $titel $text $(if ($a.treffer) { 5 } else { 4 }) "https://finance.yahoo.com/quote/$($a.sym)"
     $gesendet[$key] = $heute.ToString('yyyy-MM-dd')
 }
