@@ -3,12 +3,12 @@
     "gesendet":  {
                      "VRT-bald":  "2026-12-22",
                      "MSFT-bald":  "2026-12-29",
-                     "AMAT-bald":  "2026-12-23",
+                     "ASML-treffer":  "2026-12-22",
                      "MSFT-treffer":  "2026-12-31",
                      "SAP-bald":  "2026-12-31",
                      "ASML-bald":  "2026-12-31",
                      "TSM-bald":  "2026-12-30",
-                     "ASML-treffer":  "2026-12-22"
+                     "AMAT-bald":  "2026-12-23"
                  },
     "schluss":  "2026-12-30",
     "marktzeit":  "1798734597"
